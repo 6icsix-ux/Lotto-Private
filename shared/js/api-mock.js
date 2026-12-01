@@ -356,15 +356,23 @@
       save();
       return ok(bill);
     },
-    async cancelBill(id) {
+    // ยกเลิกบิล (ไม่ลบ): สมาชิก = บิลตัวเอง · เอเย่นต์ = บิลในสาย · เจ้าของเว็บ = ทุกบิล · ก่อนหวยปิดเท่านั้น
+    async cancelBill(id, reason) {
       await wait();
-      const b = db.bills.find(x => x.id === id && session && x.username === session.username);
+      if (!session) return fail('กรุณาเข้าสู่ระบบ');
+      const b = db.bills.find(x => x.id === id);
       if (!b) return fail('ไม่พบบิล');
-      if (b.status !== 'pending') return fail('บิลนี้ยกเลิกไม่ได้');
+      const own = b.username === session.username;
+      const lineAgent = PORTAL === 'agent' && (user() || {}).role === 'agent' && b.agent === session.username;
+      if (!own && !isOwner() && !lineAgent) return fail('ไม่มีสิทธิ์ยกเลิกบิลนี้');
+      if (b.status === 'cancelled') return fail('บิลนี้ถูกยกเลิกไปแล้ว');
+      if (b.status !== 'pending') return fail('บิลนี้ออกผลแล้ว ยกเลิกไม่ได้');
       const r = roundById(b.roundId);
-      if (!r || Date.now() >= r.closeAt) return fail('เลยเวลาปิดรับแล้ว ยกเลิกไม่ได้');
-      b.status = 'cancelled';
-      credit(b.username, b.total, 'refund', b.id, 'ยกเลิกบิล');
+      if (!r || Date.now() >= r.closeAt) return fail('หวยงวดนี้ปิดรับแล้ว ยกเลิกไม่ได้');
+      reason = (reason || '').trim().slice(0, 100);
+      if (!own && !reason) return fail('ใส่เหตุผลที่ยกเลิกบิล');
+      Object.assign(b, { status: 'cancelled', cancelledAt: Date.now(), cancelledBy: session.username, cancelReason: reason || null });
+      credit(b.username, b.total, 'refund', b.id, own ? 'ยกเลิกบิล' : 'ยกเลิกบิล โดย ' + session.username);
       save();
       return ok(b);
     },

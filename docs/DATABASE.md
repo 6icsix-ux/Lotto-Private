@@ -102,7 +102,8 @@ packages ─ package_rates (อัตราค่าเริ่มต้น ใ
 2. **SQL Editor** รันตามลำดับ:
    1. `supabase/migrations/20261201000000_init.sql` (ตาราง สิทธิ์ ฟังก์ชันหลัก)
    2. `supabase/migrations/20261201000100_live_api.sql` (ฟังก์ชันที่หน้าเว็บจริงใช้)
-   3. `supabase/seed.sql` (ตลาด ประเภท อัตราจ่ายเริ่มต้น งวดวันนี้/พรุ่งนี้)
+   3. `supabase/migrations/20261201000200_cancel_bill.sql` (ยกเลิกบิลโดยสมาชิก / เอเย่นต์ / เจ้าของเว็บ ก่อนหวยปิด)
+   4. `supabase/seed.sql` (ตลาด ประเภท อัตราจ่ายเริ่มต้น งวดวันนี้/พรุ่งนี้)
    (หรือใช้ Supabase CLI: `supabase link` แล้ว `supabase db push`)
 3. **Authentication → Sign In / Providers**: ปิด "Allow new users to sign up" และปิด "Confirm email"
 4. **เจ้าของเว็บ**: Authentication → Users → Add user → อีเมล `owner@users.luckyboard.local` + รหัสผ่าน + ติ๊ก Auto Confirm แล้วรัน

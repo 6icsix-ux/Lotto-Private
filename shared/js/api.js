@@ -237,12 +237,13 @@
   }
 
   // ---------- บิล / สมุดบัญชี ----------
-  const BILL_COLS = 'id, code, user_id, agent_id, package_id, gross, discount, total, win, status, note, created_at, bill_items(id, bet_type_id, number, amount, rate, half, discount, win), rounds(' + ROUND_COLS + ')';
+  const BILL_COLS = 'id, code, user_id, agent_id, package_id, gross, discount, total, win, status, note, created_at, cancelled_at, cancelled_by, cancel_reason, bill_items(id, bet_type_id, number, amount, rate, half, discount, win), rounds(' + ROUND_COLS + ')';
   function billRow(b) {
     const r = addRound(b.rounds) || {};
     return { id: b.code, dbId: b.id, username: nameOf(b.user_id), agent: nameOf(b.agent_id), marketId: r.marketId, roundId: r.id, date: r.date, pkg: b.package_id,
       items: (b.bill_items || []).sort((a, c) => a.id - c.id).map(i => ({ type: i.bet_type_id, number: i.number, amount: +i.amount, rate: +i.rate, half: i.half, discount: +i.discount, win: +i.win })),
-      gross: +b.gross, discount: +b.discount, total: +b.total, win: +b.win, status: b.status, note: b.note, at: Date.parse(b.created_at), result: r.result || null };
+      gross: +b.gross, discount: +b.discount, total: +b.total, win: +b.win, status: b.status, note: b.note, at: Date.parse(b.created_at), result: r.result || null,
+      cancelledAt: b.cancelled_at ? Date.parse(b.cancelled_at) : null, cancelledBy: b.cancelled_by ? nameOf(b.cancelled_by) : null, cancelReason: b.cancel_reason || null };
   }
   // ดึงทีละหน้า (สูงสุด 1,000 แถวต่อครั้ง) · ย้อนหลังไม่เกิน days วัน
   async function pages(build, days = 62, cap = 20000) {
@@ -352,10 +353,11 @@
       const b = await sb.from('bills').select(BILL_COLS).eq('id', one(r.data).id).single();
       return b.error ? ok({ id: one(r.data).code }) : ok(billRow(b.data));
     },
-    async cancelBill(id) {
+    // ยกเลิกบิล (ไม่ลบ): สมาชิก = บิลตัวเอง · เอเย่นต์ = บิลในสาย · เจ้าของเว็บ = ทุกบิล · ก่อนหวยปิดเท่านั้น
+    async cancelBill(id, reason) {
       const b = await sb.from('bills').select('id').eq('code', id).maybeSingle();
       if (b.error || !b.data) return fail('ไม่พบบิล');
-      return run(sb.rpc('cancel_bill', { p_bill: b.data.id }), x => ({ id, status: one(x)?.status }));
+      return run(sb.rpc('cancel_bill', { p_bill: b.data.id, p_reason: (reason || '').trim().slice(0, 100) || null }), x => ({ id, status: one(x)?.status }));
     },
     async listBills() {
       if (!me) return fail('กรุณาเข้าสู่ระบบ');

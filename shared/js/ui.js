@@ -122,6 +122,7 @@ function billDetail(b) {
   modal(`บิล ${b.id}`, `
     <p style="margin:0 0 4px">${PORTAL !== 'member' ? `สมาชิก <b>${esc(b.username)}</b> · ` : ''}<b>${m.n}</b> · งวด ${fmtDate(b.date)} · <span class="badge b-${b.status}">${STATUS[b.status]}</span></p>
     <p class="mut" style="margin:0 0 8px">แทงเมื่อ ${fmtDT(b.at)}${b.note ? ' · ' + esc(b.note) : ''}</p>
+    ${b.status === 'cancelled' ? `<p class="cancel-info">ยกเลิก${b.cancelledBy ? ' โดย <b>' + esc(b.cancelledBy) + '</b>' : ''}${b.cancelledAt ? ' · ' + fmtDT(b.cancelledAt) : ''}${b.cancelReason ? ' · เหตุผล: ' + esc(b.cancelReason) : ''} · คืนเครดิต ${money(b.total)} ฿ แล้ว</p>` : ''}
     ${res ? `<p style="margin:0 0 8px">ผล: 3 ตัวบน <b>${res.top3}</b> · 2 ตัวบน <b>${res.top3.slice(1)}</b> · 2 ตัวล่าง <b>${res.bottom2}</b></p>` : ''}
     <div class="scroll"><table><thead><tr><th>ประเภท</th><th>เลข</th><th class="right">ราคา</th><th class="right">บาทละ</th><th class="right">ได้</th></tr></thead><tbody>
     ${b.items.map(it => `<tr><td>${BT(it.type).name}</td><td><b>${it.number}</b></td><td class="right num">${money(it.amount)}</td><td class="right">${it.rate}${it.half ? ' <span class="badge b-pending">ครึ่ง</span>' : ''}</td>

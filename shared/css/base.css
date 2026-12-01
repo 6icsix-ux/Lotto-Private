@@ -220,3 +220,6 @@ select.input{appearance:auto}
 nav.tabs a.own{color:var(--gold2)}
 nav.tabs a.own.on{color:#111}
 @media(max-width:900px){ .linesel{width:100%} .linesel select{flex:1} }
+
+/* รายละเอียดบิลที่ถูกยกเลิก */
+.cancel-info{margin:0 0 10px;padding:8px 12px;border-radius:10px;border:1px solid #ff5c5c55;background:#ff5c5c14;color:#ffb3b3;font-size:.9rem}
