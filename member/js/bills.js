@@ -45,14 +45,14 @@ async function render() {
     const p = e.target.closest('[data-pill]');
     if (p) { billF[p.dataset.pill] = p.dataset.v; return render(); }
     const c = e.target.closest('[data-cancel]');
-    if (!c) { const v = e.target.closest('[data-bill]'); if (v) return billDetail(r.data.find(b => b.id === v.dataset.bill)); }
+    if (!c) { const v = e.target.closest('[data-bill]'); if (v) return billDetail(r.data.find(b => b.id === v.dataset.bill), render); }
     if (c) modal('ยกเลิกบิล', `<p>ยกเลิกบิล <b>${c.dataset.cancel}</b> และคืนเครดิตใช่ไหม?</p>`, [{ label: 'ไม่' }, { label: 'ยกเลิกบิล', cls: 'danger', fn: async () => {
       const x = await A.cancelBill(c.dataset.cancel);
       if (!x.ok) { toast(x.error, true); return false; }
       toast('ยกเลิกบิลและคืนเครดิตแล้ว'); await refreshMe(); render();
     } }]);
   };
-  V.onkeydown = e => { const v = e.key === 'Enter' && e.target.closest('[data-bill]'); if (v) billDetail(r.data.find(b => b.id === v.dataset.bill)); };
+  V.onkeydown = e => { const v = e.key === 'Enter' && e.target.closest('[data-bill]'); if (v) billDetail(r.data.find(b => b.id === v.dataset.bill), render); };
 }
 U.start('bills', render);
 }

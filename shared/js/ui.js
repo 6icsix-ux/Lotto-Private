@@ -115,8 +115,13 @@ function modal(title, html, actions = [{ label: 'ปิด' }]) {
 const pillset = (key, opts, cur) => Object.entries(opts).map(([v, t]) => `<button data-pill="${key}" data-v="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('');
 
 // ---------- รายละเอียดบิล (ใช้หลายหน้า) ----------
-function billDetail(b) {
+// onChange: เรียกหลังยกเลิกบิลสำเร็จ (ให้หน้านั้นโหลดรายการใหม่)
+function billDetail(b, onChange) {
   if (!b) return;
+  // ปุ่มยกเลิก: บิลรอผล และหวยงวดนั้นยังไม่ปิด · สมาชิก = บิลตัวเอง · เอเย่นต์ = บิลในสาย (ต้องใส่เหตุผล)
+  const rd = A.roundById(b.roundId);
+  const canCancel = b.status === 'pending' && !!rd && Date.now() < rd.closeAt && (PORTAL === 'member' || PORTAL === 'agent');
+  const needReason = PORTAL !== 'member';
   const m = A.market(b.marketId);
   const res = b.result || A.resultOf(A.roundById(b.roundId));
   modal(`บิล ${b.id}`, `
@@ -128,7 +133,22 @@ function billDetail(b) {
     ${b.items.map(it => `<tr><td>${BT(it.type).name}</td><td><b>${it.number}</b></td><td class="right num">${money(it.amount)}</td><td class="right">${it.rate}${it.half ? ' <span class="badge b-pending">ครึ่ง</span>' : ''}</td>
       <td class="right num ${it.win ? 'ok' : ''}">${b.status === 'pending' || b.status === 'cancelled' ? '—' : money(it.win)}</td></tr>`).join('')}
     </tbody></table></div>
-    <div class="total"><span>ยอดแทง ${money(b.gross ?? b.total)} − ส่วนลด ${money(b.discount || 0)} = จ่ายจริง ${money(b.total)} ฿</span><b class="num ${b.win ? 'ok' : ''}">ได้ ${money(b.win)} ฿</b></div>`);
+    <div class="total"><span>ยอดแทง ${money(b.gross ?? b.total)} − ส่วนลด ${money(b.discount || 0)} = จ่ายจริง ${money(b.total)} ฿</span><b class="num ${b.win ? 'ok' : ''}">ได้ ${money(b.win)} ฿</b></div>
+    ${canCancel ? `<div class="cancel-box" id="cBox" hidden>
+      <p style="margin:0 0 8px">ยกเลิกบิลนี้และคืนเครดิต ${money(b.total)} ฿${PORTAL !== 'member' ? ' ให้ <b>' + esc(b.username) + '</b>' : ''} · บิลไม่ถูกลบ ยังดูย้อนหลังได้</p>
+      ${needReason ? '<div class="field" style="margin:0"><label for="cReason">เหตุผล (จำเป็น)</label><input class="input" id="cReason" maxlength="100" placeholder="เช่น สมาชิกแทงผิดเลข" autocomplete="off"></div>' : ''}</div>` : ''}`,
+    canCancel ? [{ label: 'ปิด' }, { label: 'ยกเลิกบิล', cls: 'danger', fn: async () => {
+      const box = document.getElementById('cBox');
+      // กดครั้งแรก = แสดงกล่องยืนยัน · กดอีกครั้ง = ยกเลิกจริง
+      if (box.hidden) { box.hidden = false; const i = document.getElementById('cReason'); if (i) i.focus(); toast('กด "ยกเลิกบิล" อีกครั้งเพื่อยืนยัน'); return false; }
+      const reason = needReason ? (document.getElementById('cReason').value || '').trim() : '';
+      if (needReason && !reason) { toast('ใส่เหตุผลที่ยกเลิกบิล', true); document.getElementById('cReason').focus(); return false; }
+      const x = await A.cancelBill(b.id, reason);
+      if (!x.ok) { toast(x.error, true); return false; }
+      toast('ยกเลิกบิลและคืนเครดิตแล้ว');
+      if (PORTAL === 'member') refreshMe();
+      if (onChange) onChange();
+    } }] : undefined);
 }
 
 // ---------- ผู้ใช้ / ออกจากระบบ ----------

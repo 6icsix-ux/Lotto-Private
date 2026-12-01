@@ -223,3 +223,4 @@ nav.tabs a.own.on{color:#111}
 
 /* รายละเอียดบิลที่ถูกยกเลิก */
 .cancel-info{margin:0 0 10px;padding:8px 12px;border-radius:10px;border:1px solid #ff5c5c55;background:#ff5c5c14;color:#ffb3b3;font-size:.9rem}
+.cancel-box{margin-top:12px;padding:10px 12px;border-radius:10px;border:1px dashed #ff5c5c88;background:#ff5c5c0f}

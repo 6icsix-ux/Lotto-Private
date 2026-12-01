@@ -49,9 +49,9 @@ function askCancel(id) {
 V.addEventListener('click', e => {
   const c = e.target.closest('[data-cancel]'); if (c) { e.stopPropagation(); return askCancel(c.dataset.cancel); }
   const p = e.target.closest('[data-pill="range"]'); if (p) { range = p.dataset.v; return render(); }
-  const r = e.target.closest('[data-bill]'); if (r) billDetail(cache.find(b => b.id === r.dataset.bill));
+  const r = e.target.closest('[data-bill]'); if (r) billDetail(cache.find(b => b.id === r.dataset.bill), render);
 });
-V.addEventListener('keydown', e => { const r = e.target.closest('[data-bill]'); if (r && e.key === 'Enter') billDetail(cache.find(b => b.id === r.dataset.bill)); });
+V.addEventListener('keydown', e => { const r = e.target.closest('[data-bill]'); if (r && e.key === 'Enter') billDetail(cache.find(b => b.id === r.dataset.bill), render); });
 V.addEventListener('change', e => { if (e.target.id === 'st') { status = e.target.value; render(); } if (e.target.id === 'who') { who = e.target.value; render(); } });
 U.start('bills', render);
 }
