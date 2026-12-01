@@ -435,12 +435,10 @@ async function loadRecent() {
   // เฉพาะบิลของตลาดและงวดที่เปิดอยู่
   const mine = r.data.filter(b => b.marketId === S.marketId && b.roundId === S.roundId);
   const list = mine.slice(0, 15);
-  const rd = A.roundById(S.roundId), open = !!rd && Date.now() < rd.closeAt;   // ยกเลิกได้ก่อนหวยปิดเท่านั้น
   el.className = '';
-  el.innerHTML = list.length ? `<div class="scroll"><table class="small"><thead><tr><th>บิล</th><th>เวลา</th><th class="right">รายการ</th><th class="right">ยอดแทง</th><th>สถานะ</th><th></th></tr></thead><tbody>
+  el.innerHTML = list.length ? `<div class="scroll"><table class="small"><thead><tr><th>บิล</th><th>เวลา</th><th class="right">รายการ</th><th class="right">ยอดแทง</th><th>สถานะ</th></tr></thead><tbody>
     ${list.map(b => `<tr class="rowlink" data-act="viewBill" data-v="${b.id}" tabindex="0" title="คลิกเพื่อดูรายละเอียด"><td><b>${b.id}</b></td><td class="num">${u.fmtDT(b.at).slice(-5)}</td><td class="right">${b.items.length}</td><td class="right num">${u.money(b.gross ?? b.total)}</td>
-      <td><span class="badge b-${b.status}">${u.STATUS[b.status]}</span></td>
-      <td>${b.status === 'pending' && open ? `<button class="btn sm danger" data-act="cancelBill" data-v="${b.id}">ยกเลิก</button>` : ''}</td></tr>`).join('')}
+      <td><span class="badge b-${b.status}">${u.STATUS[b.status]}</span></td></tr>`).join('')}
     </tbody></table></div>` : '<p class="empty">ยังไม่มีบิลของตลาดนี้ในงวดนี้</p>';
   el._bills = mine;
 }
@@ -578,15 +576,6 @@ function onClick(e) {
     case 'save': return save();
     case 'toggleRisk': S.hideRisk = !S.hideRisk; return renderSide();
     case 'recent': return loadRecent();
-    case 'cancelBill': {
-      e.stopPropagation();
-      u.modal('ยกเลิกบิล', `<p>ยกเลิกบิล <b>${u.esc(v)}</b> และคืนเครดิตใช่ไหม?<br><span class="mut small">บิลไม่ถูกลบ ยังดูย้อนหลังได้ในรายการแทง</span></p>`, [{ label: 'ไม่' }, { label: 'ยกเลิกบิล', cls: 'danger', fn: async () => {
-        const x = await A.cancelBill(v);
-        if (!x.ok) { u.toast(x.error, true); return false; }
-        u.toast('ยกเลิกบิลและคืนเครดิตแล้ว'); await u.refreshMe(); loadRecent();
-      } }]);
-      return;
-    }
     case 'viewBill': { const bill = ($('#recent')._bills || []).find(x => x.id === v); if (bill) u.billDetail(bill, loadRecent); return; }
   }
 }
