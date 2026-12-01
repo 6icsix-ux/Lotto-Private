@@ -31,8 +31,10 @@ Deno.serve(async (req) => {
     const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
     const { data: au } = await admin.auth.getUser(jwt);
     if (!au?.user) return fail('กรุณาเข้าสู่ระบบ');
-    const { data: me } = await admin.from('profiles').select('id, username, role, agent_id, status').eq('id', au.user.id).single<Profile>();
-    if (!me || me.status !== 'active') return fail('บัญชีถูกระงับ');
+    const { data: me, error: pe } = await admin.from('profiles').select('id, username, role, agent_id, status').eq('id', au.user.id).maybeSingle<Profile>();
+    if (pe) return fail('อ่านข้อมูลผู้ใช้ไม่ได้: ' + pe.message);
+    if (!me) return fail('ไม่พบโปรไฟล์ของบัญชีนี้');
+    if (me.status !== 'active') return fail('บัญชีถูกระงับ');
 
     const body = await req.json().catch(() => ({}));
     const name = String(body.username || '').trim().toLowerCase();
@@ -70,7 +72,13 @@ Deno.serve(async (req) => {
         app_metadata: { role, ...(agent ? { agent } : {}) },
       });
       if (error) return fail(/already|exists|registered/i.test(error.message) ? 'มีชื่อผู้ใช้นี้แล้ว' : error.message);
-      return reply({ ok: true, id: data.user?.id });
+      const id = data.user!.id;
+      // Supabase ใส่ app_metadata หลังสร้างแถวใน auth.users แล้ว trigger จึงยังไม่เห็น role/agent
+      // ตั้งบทบาทและสายที่โปรไฟล์ตรงนี้ (trigger profiles_levels ตรวจ 2 ชั้นให้) · ไม่สำเร็จ = ลบบัญชีที่เพิ่งสร้างทิ้ง
+      const agentId = agent ? (await byName(agent))?.id ?? null : null;
+      const { error: ue } = await admin.from('profiles').update({ role, agent_id: agentId }).eq('id', id);
+      if (ue) { await admin.auth.admin.deleteUser(id); return fail(ue.message); }
+      return reply({ ok: true, id });
     }
 
     if (body.action === 'password') {

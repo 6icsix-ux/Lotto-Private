@@ -115,5 +115,11 @@ revoke execute on function public.list_users(boolean), public.admin_stats(), pub
   public.set_closed_numbers(bigint, text, text[], uuid), public.set_half_numbers(bigint, text, text[]),
   public.set_market(text, text, time, text) from public, anon;
 
+-- Edge Function (service role) อ่าน/เขียนตารางได้ · โปรเจกต์ใหม่ของ Supabase ไม่ให้สิทธิ์นี้อัตโนมัติ
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+
 -- สร้างงวดอัตโนมัติทุกวัน 00:01 เวลาไทย (ต้องเปิด pg_cron ก่อน: Dashboard → Integrations → Cron)
 -- select cron.schedule('generate-rounds', '1 17 * * *', $$ select public.generate_rounds(public.bkk_today() + 1) $$);
