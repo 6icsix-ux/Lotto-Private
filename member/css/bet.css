@@ -49,6 +49,7 @@
 .howto ol{margin:4px 0 0;padding-left:20px}
 .nchips{margin-top:12px;min-height:40px;align-items:center}
 .nchip{min-width:52px;min-height:40px;border-radius:10px;border:1px solid #ff7a1a88;background:#ff7a1a14;color:#ffd1a6;animation:pop .25s both;transition:transform .15s,background .2s;font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}
+.nchip.junk{border-color:#ff4f8b99;background:#ff4f8b22;color:#ffb3cb;font-size:15px;padding:0 10px}
 .nchip.off{text-decoration:line-through;opacity:.4;border-style:dashed}
 .gtab th,.gtab td{padding:5px;text-align:center}
 .gtab .input{min-height:38px;text-align:center}

@@ -22,7 +22,7 @@ function fresh(marketId, roundId, prev) {
   return {
     marketId, roundId, style: prev ? prev.style : 'A', tab: prev ? prev.tab : 'fast', pkg: prev ? prev.pkg : D.PACKAGES[0].id,
     cart: [], note: '', hideRisk: prev ? prev.hideRisk : false, risk: null,
-    fast: { mode: '2', chips: [], prices: [] },
+    fast: { mode: '2', chips: [], prices: [], junk: [] },
     grid: [emptyGrid()], run: [emptyRun()],
     win: { mode: '2', digits: [], rev: false, dbl: false, prices: [] },
     panel: { g: '2', types: ['2top', '2bottom'], h: '0', sel: new Set(), price: '' },
@@ -122,6 +122,7 @@ function render(id) {
   root.addEventListener('input', onInput);
   root.addEventListener('change', onChange);
   root.addEventListener('keydown', onFieldKey);
+  root.addEventListener('paste', onPaste);
   // กด Tab มาถึงปุ่ม "เพิ่มบิล" / "จับเลขวิน" = กดปุ่มให้อัตโนมัติ
   root.addEventListener('focusin', e => {
     const b = e.target.closest && e.target.closest('[data-act=fastAdd],[data-act=winAdd]');
@@ -178,10 +179,36 @@ function viewFast() {
     </div>`;
 }
 function chipsHtml() {
-  const f = S.fast;
-  if (!f.chips.length) return '<span class="mut small">ยังไม่มีเลข</span>';
+  const f = S.fast, junk = f.junk || [];
+  if (!f.chips.length && !junk.length) return '<span class="mut small">ยังไม่มีเลข</span>';
   return f.chips.map((c, i) => `<button class="nchip ${c.off ? 'off' : ''}" data-act="chip" data-i="${i}">${c.n}</button>`).join('') +
+    junk.map((t, i) => `<button class="nchip junk" data-act="junk" data-i="${i}" title="ไม่ใช่เลขของประเภทนี้ ไม่เข้าบิล · กดเพื่อลบ">${U().esc(t)}</button>`).join('') +
     `<button class="btn sm" data-act="chipClear">ล้างเลข</button>`;
+}
+// วางข้อความหลายบรรทัดในช่องใส่เลข: แยกทีละคำ · เลขที่ตรงกับประเภท → เพิ่มเป็นเลข · ข้อความอื่น → แท็กสีชมพู (ไม่เข้าบิล)
+function pasteNumbers(text) {
+  const cfg = FAST[S.fast.mode], nums = [], junk = [];
+  for (const raw of text.split(/[\s,;]+/)) {
+    const t = raw.trim(); if (!t) continue;
+    if (/^\d+$/.test(t) && t.length === cfg.len) nums.push(...expandFast(cfg, t));
+    else junk.push(t.slice(0, 20));
+  }
+  const before = S.fast.chips.length;
+  S.fast.junk ||= [];
+  const seen = new Set(S.fast.junk);
+  junk.forEach(t => { if (!seen.has(t)) { S.fast.junk.push(t); seen.add(t); } });
+  addChips(nums);
+  const added = S.fast.chips.length - before;
+  U().toast(`เพิ่ม ${added} เลข` + (junk.length ? ` · ไม่ใช่เลข ${cfg.label} ${junk.length} รายการ (สีชมพู ไม่เข้าบิล)` : ''), !added);
+}
+function onPaste(e) {
+  if (e.target.id !== 'fastNum') return;
+  const text = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+  // วางเลขเดียวตามความยาวปกติ → ให้ช่องกรอกจัดการเอง
+  if (/^\d+$/.test(text.trim()) && text.trim().length <= FAST[S.fast.mode].len) return;
+  e.preventDefault();
+  pasteNumbers(text);
+  e.target.value = '';
 }
 function addChips(nums) {
   const have = new Set(S.fast.chips.map(c => c.n));
@@ -440,7 +467,7 @@ function save() {
   [{ label: 'แก้ไข' }, { label: 'ยืนยันแทง', cls: 'gold', fn: async () => {
     const r = await A.placeBill(S.marketId, S.pkg, items.map(({ type, number, amount }) => ({ type, number, amount })), S.note);
     if (!r.ok) { u.toast(r.error, true); return false; }
-    S.cart = []; S.grid = [emptyGrid()]; S.run = [emptyRun()]; S.note = ''; S.fast.chips = [];
+    S.cart = []; S.grid = [emptyGrid()]; S.run = [emptyRun()]; S.note = ''; S.fast.chips = []; S.fast.junk = [];
     await u.refreshMe();
     paintMain(); renderCart(); loadRecent();
     setTimeout(() => {
@@ -460,11 +487,12 @@ function onClick(e) {
     case 'style': S.style = v; document.querySelectorAll('[data-act=style]').forEach(x => x.classList.toggle('on', x.dataset.v === v)); return paintMain();
     case 'tab': S.tab = v; return paintMain();
     // แทงเร็ว
-    case 'fastMode': S.fast.mode = v; S.fast.chips = []; S.fast.prices = []; return paintMain();
+    case 'fastMode': S.fast.mode = v; S.fast.chips = []; S.fast.prices = []; S.fast.junk = []; return paintMain();
     case 'fastDbl': return addChips(FAST[S.fast.mode].dbl === 2 ? range(10, 1).map(c => c + c) : range(10, 1).map(c => c + c + c));
     case 'fastRev': return addChips(S.fast.chips.filter(c => !c.off).flatMap(c => perms(c.n)));
     case 'chip': S.fast.chips[i].off = !S.fast.chips[i].off; $('#fastChips').innerHTML = chipsHtml(); return;
-    case 'chipClear': S.fast.chips = []; $('#fastChips').innerHTML = chipsHtml(); return;
+    case 'chipClear': S.fast.chips = []; S.fast.junk = []; $('#fastChips').innerHTML = chipsHtml(); return;
+    case 'junk': (S.fast.junk ||= []).splice(i, 1); $('#fastChips').innerHTML = chipsHtml(); return;
     case 'fastAdd': {
       const cfg = FAST[S.fast.mode], typed = onlyDigits($('#fastNum').value);
       if (typed.length === cfg.len) { addChips(expandFast(cfg, typed)); $('#fastNum').value = ''; }
@@ -474,7 +502,7 @@ function onClick(e) {
       if (!prices.length) return u.toast('ใส่ราคาอย่างน้อย 1 ช่อง', true);
       if (addGroup(cfg.label, cfg.prices.map((p, k) => ({ type: p[0], amount: Number(S.fast.prices[k]) || 0 })), nums, false, { mode: S.fast.mode })) {
         // ล้างเลขและราคาทั้งหมด เตรียมกรอกชุดใหม่
-        S.fast.chips = []; S.fast.prices = []; $('#fastChips').innerHTML = chipsHtml();
+        S.fast.chips = []; S.fast.prices = []; S.fast.junk = []; $('#fastChips').innerHTML = chipsHtml();
         document.querySelectorAll('[data-fprice]').forEach(x => x.value = ''); $('#fastNum').value = '';
       }
       return $('#fastNum').focus();
@@ -543,7 +571,7 @@ function onClick(e) {
     case 'tEdit': S.style = 'A'; S.tab = v; document.querySelectorAll('[data-act=style]').forEach(x => x.classList.toggle('on', x.dataset.v === 'A')); paintMain(); return $('#betMain').scrollIntoView({ behavior: 'smooth' });
     case 'tDel': if (v === 'grid') S.grid = [emptyGrid()]; else S.run = [emptyRun()]; if (S.style === 'A' && S.tab === v) paintMain(); return renderCart();
     case 'clearAll':
-      S.cart = []; S.grid = [emptyGrid()]; S.run = [emptyRun()]; S.fast.chips = []; paintMain(); renderCart();
+      S.cart = []; S.grid = [emptyGrid()]; S.run = [emptyRun()]; S.fast.chips = []; S.fast.junk = []; paintMain(); renderCart();
       return u.toast('ล้างตารางแล้ว');
     case 'save': return save();
     case 'toggleRisk': S.hideRisk = !S.hideRisk; return renderSide();

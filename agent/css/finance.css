@@ -1,7 +1,5 @@
 /* ===== ส่วนเอเย่นต์: บัญชีการเงิน (ได้/เสียของสมาชิกในสาย) ===== */
-.fin-dates{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:10px}
-.fin-dates .field{min-width:150px}
-.fin-dates .input{width:auto}
+.fin-range{margin:10px 0 0;font-size:.9rem}
 .fin-note{font-size:.82rem;margin-top:8px}
 table.fin td.net{font-weight:700}
 table.fin tr.zero td{opacity:.55}
