@@ -1,0 +1,33 @@
+/* ===== หน้าเข้าสู่ระบบ ส่วนเอเย่นต์ ===== */
+.login{display:none;min-height:100vh;place-items:center;padding:20px;position:relative;overflow:hidden;
+ background:radial-gradient(800px 500px at 20% 10%,#ff7a1a33,transparent 60%),radial-gradient(700px 500px at 90% 90%,#e35a0033,transparent 60%),#070708}
+body.auth .login{display:grid}
+.login::before{content:"";position:absolute;inset:-50%;background-image:linear-gradient(#ff7a1a14 1px,transparent 1px),linear-gradient(90deg,#ff7a1a14 1px,transparent 1px);
+ background-size:48px 48px;transform:perspective(600px) rotateX(55deg);animation:gridmove 8s linear infinite;mask:radial-gradient(closest-side,#000,transparent)}
+@keyframes gridmove{to{background-position:0 48px}}
+.balls{position:absolute;inset:0;pointer-events:none}
+.balls i{position:absolute;display:grid;place-items:center;border-radius:50%;font-style:normal;font-weight:700;color:#111;
+ background:radial-gradient(circle at 30% 30%,#ffd3a8,#ff7a1a 55%,#a83f00);box-shadow:0 0 30px #ff7a1a88;animation:float 9s ease-in-out infinite;opacity:.85}
+.balls i:nth-child(1){width:64px;height:64px;left:8%;top:18%;font-size:24px}
+.balls i:nth-child(2){width:44px;height:44px;left:80%;top:12%;font-size:17px;animation-delay:-2s;animation-duration:11s}
+.balls i:nth-child(3){width:82px;height:82px;left:84%;top:68%;font-size:30px;animation-delay:-4s;animation-duration:13s}
+.balls i:nth-child(4){width:38px;height:38px;left:14%;top:78%;font-size:15px;animation-delay:-6s}
+.balls i:nth-child(5){width:52px;height:52px;left:48%;top:6%;font-size:20px;animation-delay:-3s;animation-duration:10s;background:radial-gradient(circle at 30% 30%,#666,#1a1a1a 60%,#000);color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 24px #ff7a1a66}
+.balls i:nth-child(6){width:46px;height:46px;left:60%;top:86%;font-size:18px;animation-delay:-7s;animation-duration:12s;background:radial-gradient(circle at 30% 30%,#666,#1a1a1a 60%,#000);color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 24px #ff7a1a66}
+@keyframes float{0%,100%{transform:translate(0,0) rotate(0)}33%{transform:translate(14px,-22px) rotate(20deg)}66%{transform:translate(-12px,14px) rotate(-14deg)}}
+.lbox{position:relative;z-index:1;background:#121215e6;backdrop-filter:blur(10px);border:1px solid #ff7a1a44;border-radius:22px;padding:30px 26px;width:100%;max-width:400px;
+ box-shadow:0 30px 80px -20px #000,0 0 60px -20px #ff7a1a88;animation:pop .6s cubic-bezier(.2,.9,.3,1.2) both}
+.lbox::before{content:"";position:absolute;left:24px;right:24px;top:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:sweep 3s ease-in-out infinite}
+@keyframes sweep{0%,100%{opacity:.3;transform:scaleX(.4)}50%{opacity:1;transform:scaleX(1)}}
+.lbox .logo{color:var(--ink);justify-content:center;margin-bottom:6px;font-size:26px}
+.lbox .logo b{width:48px;height:48px;font-size:24px}
+.lbox .field,.lbox .btn,.lbox p{animation:fadeUp .5s both}
+.lbox .field:nth-of-type(1){animation-delay:.15s}.lbox .field:nth-of-type(2){animation-delay:.22s}.lbox .btn{animation-delay:.3s}
+.lbox .err{color:var(--bad);min-height:22px;font-size:14px}
+.lbox .err:not(:empty){animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.lbox .btn{min-height:50px;font-size:17px}
+.lbox .ltag{display:table;margin:2px auto 6px;padding:3px 14px;border-radius:999px;font-size:13px;font-weight:600;letter-spacing:1px;color:var(--gold);border:1px solid #ff7a1a66;background:#ff7a1a14}
+
+/* ส่วนเอเย่นต์: เส้นตารางพื้นหลังสีอุ่นกว่า */
+.login{background:radial-gradient(800px 500px at 80% 10%,#ff7a1a33,transparent 60%),radial-gradient(700px 500px at 10% 90%,#ffb34722,transparent 60%),#070708}

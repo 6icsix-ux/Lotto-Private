@@ -1,0 +1,28 @@
+/* ===== หน้าบัญชีการเงิน ===== */
+.ledger .opening td{background:#ff7a1a0f;padding:6px 8px}
+.ledger .opening td:first-child{text-align:center;color:var(--mut)}
+.linkbtn{border:0;background:none;padding:0;color:var(--link);text-decoration:underline;text-underline-offset:3px;min-height:32px;font:inherit;cursor:pointer;text-align:left}
+.sumbox{max-width:460px;margin:18px auto 0;border:1px solid #ff7a1a55;border-radius:14px;overflow:hidden;box-shadow:0 14px 40px -20px #ff7a1a;animation:pop .4s both}
+.sumhead{background:var(--og);color:#111;font-weight:600;padding:8px 14px}
+.sumrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
+.sumrow b.big{font-size:20px}
+@media(max-width:600px){
+ .stack tfoot tr{display:grid;padding-block:10px}
+ .stack tfoot td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
+ .stack tfoot td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}
+ .ledger .opening td:first-child{display:none}
+}
+.searchcard{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:linear-gradient(180deg,#1b1b21,#16161b)}
+.searchcard h3{font-size:17px;margin-bottom:10px}
+.searchcard input[type=date]{min-width:170px}
+.quick button.on{background:var(--og);color:#111;border-color:transparent;font-weight:600}
+.mkbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.mkgroups{display:grid;gap:8px;margin-top:8px}
+.mkgroup{border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+.mkhead{display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;background:#1d1d23;border-bottom:1px solid var(--line);font-weight:600}
+.mkhead .check{flex:1}
+.mklist{display:flex;flex-wrap:wrap;gap:0 18px;padding:4px 12px 8px}
+.mklist .check{font-size:15px}
+input[type=checkbox],input[type=radio]{accent-color:var(--gold)}
+input[type=date]{color-scheme:dark}
+.sumwait{margin-top:14px;border:1px dashed var(--line);border-radius:12px}

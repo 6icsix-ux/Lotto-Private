@@ -1,0 +1,3 @@
+/* ===== ส่วนแอดมิน: ภาพรวม ===== */
+.kpi.link{color:inherit;text-decoration:none;transition:border-color .2s,transform .2s}
+.kpi.link:hover{border-color:var(--gold);transform:translateY(-2px)}

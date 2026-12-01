@@ -1,0 +1,6 @@
+/* ===== ส่วนเอเย่นต์: เลขในงวด / เลขจ่ายครึ่ง ===== */
+#rsel{min-width:280px}
+.rinfo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px}
+.addnum{width:110px!important;min-height:36px;padding:0 10px}
+.fullrow{background:#ff6b6b0d}
+@media(max-width:600px){ #rsel{min-width:0;width:100%} }

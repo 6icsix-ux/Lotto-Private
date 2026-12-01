@@ -1,0 +1,23 @@
+/* ===== ส่วนเอเย่นต์: บัญชีการเงิน (ได้/เสียของสมาชิกในสาย) ===== */
+.fin-dates{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:10px}
+.fin-dates .field{min-width:150px}
+.fin-dates .input{width:auto}
+.fin-note{font-size:.82rem;margin-top:8px}
+table.fin td.net{font-weight:700}
+table.fin tr.zero td{opacity:.55}
+table.fin tfoot td{font-weight:700}
+.fin-kpis .kpi b.pos{color:var(--ok)}
+.fin-kpis .kpi b.neg{color:var(--bad)}
+@media (max-width:640px){.fin-kpis{grid-template-columns:1fr 1fr}.fin-kpis .kpi b{font-size:1.15rem}}
+.fin-card{margin-top:16px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#1b1b21,#16161b);animation:pop .35s both}
+.fin-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#1d1d23;border-bottom:1px solid var(--line)}
+.fin-name{font-size:17px}
+.fin-net{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.fin-card .scroll{padding:0 6px 4px}
+.fin-empty,.fin-idle{margin-top:14px}
+.fin-empty{border:1px dashed var(--line);border-radius:12px}
+@media(max-width:600px){
+ .stack tfoot tr{display:grid;padding-block:10px}
+ .stack tfoot td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
+ .stack tfoot td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}
+}

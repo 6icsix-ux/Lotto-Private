@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="th" data-portal="agent">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สมาชิก · เอเย่นต์ · Lucky Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/css/base.css">
+<link rel="stylesheet" href="css/members.css">
+</head>
+<body>
+<!-- โครงหน้า: แถบข้าง เมนูบน และเมนูล่าง ถูกเติมโดย ../shared/js/ui.js -->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="topbar"></div>
+    <!-- เนื้อหาของหน้าสมาชิก (สร้างโดย js/members.js) -->
+    <div id="view"><p class="mut">กำลังโหลด…</p></div>
+  </main>
+</div>
+<nav class="mnav" id="mnav"></nav>
+
+<script src="../shared/js/data.js"></script>
+<script src="../shared/js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../shared/js/api-mock.js"></script>
+<script src="../shared/js/api.js"></script>
+<script src="../shared/js/ui.js"></script>
+<script src="js/members.js"></script>
+</body>
+</html>

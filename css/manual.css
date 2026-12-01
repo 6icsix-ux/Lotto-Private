@@ -1,0 +1,5 @@
+/* ===== หน้าคู่มือการใช้งาน ===== */
+.manual h3{font-size:18px;margin:16px 0 8px}
+.manual ol,.manual ul{margin:0 0 12px;padding-left:22px;line-height:1.7}
+.manual p{margin:0 0 12px;max-width:70ch}
+.manual .devbox{border-top:1px dashed var(--line);padding-top:12px;margin-top:16px}

@@ -1,0 +1,5 @@
+/* ===== ส่วนเอเย่นต์: อัตราจ่าย / ส่วนลด ===== */
+#scope{min-width:260px}
+.rtab td{padding:8px}
+.rtab .ratein{display:inline-block}
+@media(max-width:600px){ .rtab .ratein{width:100%} #scope{min-width:0;width:100%} }
