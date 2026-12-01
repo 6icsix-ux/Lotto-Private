@@ -6,4 +6,14 @@
 .restab .grprow td{background:linear-gradient(90deg,#ff7a1a22,transparent);color:var(--gold2);font-weight:600;padding:6px 10px}
 .bignum{font-size:26px;letter-spacing:6px;text-align:center;font-weight:700;min-height:56px;width:160px}
 #f6.bignum{width:100%}
-@media(max-width:600px){ .restab th:nth-child(2),.restab td:nth-child(2){display:none} }
+/* มือถือ: แต่ละตลาดเป็นการ์ด 2 แถว (ชื่อ + ปุ่ม / สถานะ + ผล) */
+@media(max-width:600px){
+ .restab thead{display:none}
+ .restab tr:not(.grprow){display:grid;grid-template-columns:1fr auto auto;grid-template-areas:"mk mk act" "st r3 r2";gap:8px 14px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+ .restab tr:not(.grprow) td{border:0;padding:0}
+ .restab td:nth-child(1){grid-area:mk} .restab td:nth-child(2){display:none} .restab td:nth-child(3){grid-area:st}
+ .restab td:nth-child(4){grid-area:r3} .restab td:nth-child(5){grid-area:r2} .restab td:nth-child(6){grid-area:act}
+ .restab td.rnum::before{content:attr(data-l) " ";font-size:12px;font-weight:400;letter-spacing:0;color:var(--mut)}
+ .restab .grprow,.restab .grprow td{display:block}
+ .restab td.empty{grid-column:1/-1}
+}

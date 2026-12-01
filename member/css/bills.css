@@ -9,3 +9,4 @@
 .mgroup table{margin:0}
 .mgroup th:first-child,.mgroup td:first-child{padding-left:12px}
 .bnote{max-width:220px;overflow-wrap:anywhere}
+@media(max-width:600px){ .mgsum{flex-basis:100%;text-align:center} .mgroup .stack tr{padding-inline:14px} }

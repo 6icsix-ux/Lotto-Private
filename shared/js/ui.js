@@ -219,6 +219,10 @@ function renderShell(page) {
     <nav class="tabs">${MENU.map(m => `<a href="${m.href}" class="${m.p === navOn ? 'on' : ''}${m.owner ? ' own' : ''}">${m.t}</a>`).join('')}</nav>${lineSel}`;
   const ls = $('#lineSel'); if (ls) ls.onchange = () => { A.setOwnerLine(ls.value); location.reload(); };
   $('#mnav').innerHTML = MENU.map(m => `<a href="${m.href}" class="${m.p === navOn ? 'on' : ''}">${m.s || m.t}</a>`).join('');
+  // เมนูล่างเลื่อนได้เมื่อมีหลายเมนู: เลื่อนให้เห็นเมนูที่เปิดอยู่
+  { const nav = document.getElementById('mnav'), on = nav.querySelector('a.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+    const edge = () => nav.classList.toggle('more', nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 4);
+    nav.addEventListener('scroll', edge, { passive: true }); window.addEventListener('resize', edge); edge(); }
   $('#btnPw').onclick = changePassword;
   $('#btnLogout').onclick = () => modal('ออกจากระบบ', '<p>ต้องการออกจากระบบใช่ไหม?</p>',
     [{ label: 'ยกเลิก' }, { label: 'ออกจากระบบ', cls: 'gold', fn: () => logout() }]);
